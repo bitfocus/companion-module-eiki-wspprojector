@@ -1,48 +1,26 @@
-module.exports = {
-    // ##########################
-    // #### Define Feedbacks ####
-    // ##########################
-    feedbacks() {
-        let self = this;
-        const feedbacks = {};
+import { combineRgb } from '@companion-module/base'
 
-        const foregroundColorWhite = self.rgb(255, 255, 255) // White
-        const foregroundColorBlack = self.rgb(0, 0, 0) // Black
-        const backgroundColorRed = self.rgb(255, 0, 0) // Red
-        const backgroundColorGreen = self.rgb(0, 255, 0) // Green
-        const backgroundColorOrange = self.rgb(255, 102, 0) // Orange
+export const ACTIVE_STYLE = { color: combineRgb(255, 255, 255), bgcolor: combineRgb(255, 0, 0) }
 
-       feedbacks['powerState'] = {
-            type: 'boolean',
-            label: 'Show Power State On Button',
-            description: 'Indicate if Power is in X State',
-            style: {
-                color: foregroundColorWhite,
-                bgcolor: backgroundColorRed,
-            },
-            options: [
-                {
-                    type: 'dropdown',
-                    label: 'Indicate in X State',
-                    id: 'state',
-                    default: 'false',
-                    choices: [
-                        { id: 'false', label: 'Off' },
-                        { id: 'true', label: 'On' }
-                    ]
-                }
-            ],
-            callback: function (feedback) {
-                let opt = feedback.options;
-
-				if (self.STATE.powerState.toString() == opt.state.toString()) {
-					return true;
-				}
-
-                return false
-            }
-        }
-
-        self.setFeedbackDefinitions(feedbacks);
-    }
+export function getFeedbacks(instance) {
+	return {
+		powerState: {
+			type: 'boolean',
+			name: 'Power is on or off',
+			defaultStyle: ACTIVE_STYLE,
+			options: [
+				{
+					type: 'dropdown',
+					id: 'state',
+					label: 'State',
+					default: 'false',
+					choices: [
+						{ id: 'false', label: 'Off' },
+						{ id: 'true', label: 'On' },
+					],
+				},
+			],
+			callback: ({ options }) => String(instance.device?.power) === options.state,
+		},
+	}
 }

@@ -1,71 +1,22 @@
-module.exports = {
-	presets() {
-		const presets = []
+import { combineRgb } from '@companion-module/base'
+import { ACTIVE_STYLE } from './feedbacks.js'
 
-		const white = this.rgb(255, 255, 255)
-		const black = this.rgb(0, 0, 0)
-		const green = this.rgb(0, 204, 0)
-		const red = this.rgb(220, 53, 69)
-		const blue = this.rgb(0, 0, 255)
-
-		presets.push({
-			category: 'Power',
-			label: 'Power On',
-			bank: {
-				style: 'text',
-				text: 'Power: $(eiki-pj:power)',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'powerOn'
-				}
-			],
-			feedbacks: [
-				{
-					type: 'powerState',
-					options: {
-						state: 'true',
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorRed
-					}
-				}
-			]
-		});
-
-		presets.push({
-			category: 'Power',
-			label: 'Power Off',
-			bank: {
-				style: 'text',
-				text: 'Power: $(eiki-pj:power)',
-				size: '18',
-				color: '16777215',
-				bgcolor: self.rgb(0, 0, 0)
-			},
-			actions: [
-				{
-					action: 'powerOff'
-				}
-			],
-			feedbacks: [
-				{
-					type: 'powerState',
-					options: {
-						state: 'false',
-					},
-					style: {
-						color: foregroundColor,
-						bgcolor: backgroundColorRed
-					}
-				}
-			]
-		});
-
-		this.setPresetDefinitions(presets)
-	},
+/** @param {string} label of the connection, for its variables */
+export function getPresets(label) {
+	const preset = (name, actionId, state) => ({
+		type: 'simple',
+		name,
+		style: {
+			text: `${name}\\n$(${label}:power)`,
+			size: 18,
+			color: combineRgb(255, 255, 255),
+			bgcolor: combineRgb(0, 0, 0),
+		},
+		steps: [{ down: [{ actionId, options: {} }], up: [] }],
+		feedbacks: [{ feedbackId: 'powerState', options: { state }, style: ACTIVE_STYLE }],
+	})
+	return {
+		structure: [{ id: 'power', name: 'Power', definitions: ['powerOn', 'powerOff'] }],
+		presets: { powerOn: preset('Power On', 'powerOn', 'true'), powerOff: preset('Power Off', 'powerOff', 'false') },
+	}
 }
